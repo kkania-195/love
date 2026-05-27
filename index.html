@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love - Hati Bergerak Penuh Layar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #hearts-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.5));
+        }
+
+        .heart:hover {
+            filter: drop-shadow(0 0 15px rgba(255, 105, 180, 1));
+            transform: scale(1.2);
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 10;
+            min-width: 250px;
+        }
+
+        .info-panel h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .info-panel p {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .speed-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            z-index: 10;
+            min-width: 200px;
+        }
+
+        .speed-control label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .speed-control input {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .title {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 5;
+            pointer-events: none;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .title h1 {
+            font-size: 80px;
+            color: white;
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        .title p {
+            font-size: 24px;
+            color: #ffb3d9;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .info-panel {
+                top: 10px;
+                left: 10px;
+                min-width: 200px;
+                padding: 15px;
+            }
+
+            .speed-control {
+                top: 10px;
+                right: 10px;
+                min-width: 170px;
+                padding: 10px;
+            }
+
+            .title h1 {
+                font-size: 48px;
+            }
+
+            .title p {
+                font-size: 16px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="hearts-container"></div>
+
+    <div class="title">
+        <h1>❤️ HAIIIIII ❤️</h1>
+        <p>klik yang ada di bawah ya</p>
+    </div>
+
+    <div class="info-panel">
+        <h2>📊 Informasi</h2>
+        <p>Total Hati: <span id="heart-count">0</span></p>
+        <p>Kecepatan: <span id="speed-display">Medium</span></p>
+        <p>Hati Aktif: <span id="active-hearts">0</span></p>
+    </div>
+
+    <div class="speed-control">
+        <label for="speed-slider">Kecepatan Gerakan:</label>
+        <input type="range" id="speed-slider" min="0.5" max="3" step="0.5" value="1">
+        <div style="margin-top: 10px; font-size: 12px;">
+            Lambat ← → Cepat
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="addHeart()">➕ Tambah Hati</button>
+        <button onclick="addMultipleHearts(10)">➕ Tambah 10 Hati</button>
+        <button onclick="clearAllHearts()">🗑️ Bersihkan Semua</button>
+        <button onclick="toggleAnimation()">⏸️ Jeda/Lanjut</button>
+    </div>
+
+    <script>
+        const container = document.getElementById('hearts-container');
+        const heartCountDisplay = document.getElementById('heart-count');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedDisplay = document.getElementById('speed-display');
+        const activeHeartsDisplay = document.getElementById('active-hearts');
+
+        let hearts = [];
+        let heartCount = 0;
+        let animationSpeed = 1;
+        let isAnimating = true;
+        let animationId;
+
+        const heartEmojis = ['❤️', '💕', '💖', '💗', '💝', '💘', '💞', '💓'];
+
+        class Heart {
+            constructor() {
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * window.innerHeight;
+                this.vx = (Math.random() - 0.5) * 4 * animationSpeed;
+                this.vy = (Math.random() - 0.5) * 4 * animationSpeed;
+                this.emoji = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 10;
+
+                this.element = document.createElement('div');
+                this.element.className = 'heart';
+                this.element.textContent = this.emoji;
+                this.element.style.fontSize = (Math.random() * 30 + 30) + 'px';
+                this.element.onclick = () => this.remove();
+
+                container.appendChild(this.element);
+            }
+
+            update() {
+                // Gerakan
+                this.x += this.vx * animationSpeed;
+                this.y += this.vy * animationSpeed;
+                this.rotation += this.rotationSpeed;
+
+                // Bouncing di tepi layar
+                if (this.x < 0 || this.x > window.innerWidth) {
+                    this.vx *= -1;
+                    this.x = Math.max(0, Math.min(window.innerWidth, this.x));
+                }
+
+                if (this.y < 0 || this.y > window.innerHeight) {
+                    this.vy *= -1;
+                    this.y = Math.max(0, Math.min(window.innerHeight, this.y));
+                }
+
+                // Gravitasi ringan
+                this.vy += 0.1 * animationSpeed;
+
+                // Update posisi
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+                this.element.style.transform = `rotate(${this.rotation}deg)`;
+            }
+
+            remove() {
+                this.element.remove();
+                hearts = hearts.filter(h => h !== this);
+            }
+        }
+
+        function addHeart() {
+            const newHeart = new Heart();
+            hearts.push(newHeart);
+            heartCount++;
+            updateDisplay();
+        }
+
+        function addMultipleHearts(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => addHeart(), i * 50);
+            }
+        }
+
+        function clearAllHearts() {
+            hearts.forEach(heart => heart.element.remove());
+            hearts = [];
+            heartCount = 0;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            heartCountDisplay.textContent = heartCount;
+            activeHeartsDisplay.textContent = hearts.length;
+        }
+
+        function toggleAnimation() {
+            isAnimating = !isAnimating;
+            if (isAnimating) {
+                animate();
+            }
+        }
+
+        function updateSpeed() {
+            animationSpeed = parseFloat(speedSlider.value);
+            const speeds = { '0.5': 'Sangat Lambat', '1': 'Lambat', '1.5': 'Normal', '2': 'Cepat', '2.5': 'Sangat Cepat', '3': 'Ekstrim' };
+            speedDisplay.textContent = speeds[animationSpeed] || 'Normal';
+        }
+
+        function animate() {
+            if (!isAnimating) return;
+
+            hearts.forEach(heart => heart.update());
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function handleResize() {
+            // Hati akan tetap berada di dalam layar berkat bouncing logic
+        }
+
+        // Event listeners
+        speedSlider.addEventListener('input', updateSpeed);
+        window.addEventListener('resize', handleResize);
+
+        // Mulai dengan beberapa hati
+        addMultipleHearts(15);
+        animate();
+
+        // Update display awal
+        updateDisplay();
+        updateSpeed();
+    </script>
+</body>
+
+</html>
